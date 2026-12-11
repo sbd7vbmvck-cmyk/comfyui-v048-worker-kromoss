@@ -10,10 +10,15 @@ RUN git fetch --all --tags \
     && git checkout "${COMFYUI_TAG}" \
     && pip install --no-cache-dir -r requirements.txt
 
-# 2. Bake weights from separate Hugging Face repos into ComfyUI model folders
-RUN mkdir -p models/diffusion_models models/loras models/text_encoders models/vae \
-    && wget -q -O models/diffusion_models/kromoss_int8_convrot_OPD-priming.safetensors "https://huggingface.co/lodestones/Kromoss/blob/main/diffusion_models/kromoss_int8_convrot_OPD-priming.safetensors" \
-    && wget -q -O models/loras/opd-priming-8-steps-dmd-lora_cfg-static_46000.safetensors "https://huggingface.co/lodestones/Kromoss/blob/main/experimental/opd-priming-8-steps-dmd-lora_cfg-static_46000.safetensors" \
-    && wget -q -O models/text_encoders/qwen3.5_9b_int8_convrot.safetensors "https://huggingface.co/Comfy-Org/MOSS-Image/blob/main/text_encoders/qwen3.5_9b_int8_convrot.safetensors" \
-    && wget -q -O models/vae/flux2-vae_small.safetensors "https://huggingface.co/lodestones/Kromoss/blob/main/vae/flux2-vae_small.safetensors" \
+# 2. Install Hugging Face CLI with fast multi-threaded transfer
+RUN pip install --no-cache-dir "huggingface_hub[hf_transfer]"
 
+# 3. Download the true binary weights into ComfyUI model folders
+ENV HF_HUB_ENABLE_HF_TRANSFER=1
+RUN mkdir -p models/diffusion_models models/loras models/text_encoders models/vae \
+    && hf download lodestones/Kromoss diffusion_models/kromoss_int8_convrot_OPD-priming.safetensors --local-dir models \
+    && hf download lodestones/Kromoss experimental/opd-priming-8-steps-dmd-lora_cfg-static_46000.safetensors --local-dir /tmp/hf \
+    && mv /tmp/hf/experimental/opd-priming-8-steps-dmd-lora_cfg-static_46000.safetensors models/loras/ \
+    && hf download Comfy-Org/MOSS-Image text_encoders/qwen3.5_9b_int8_convrot.safetensors --local-dir models \
+    && hf download lodestones/Kromoss vae/flux2-vae_small.safetensors --local-dir models \
+    && rm -rf /tmp/hf ~/.cache/huggingface
