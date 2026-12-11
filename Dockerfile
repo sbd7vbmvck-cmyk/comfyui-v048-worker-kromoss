@@ -1,7 +1,7 @@
 FROM runpod/worker-comfyui:5.10.0-base
 
-# Override at build time if you want a specific tag, e.g. --build-arg COMFYUI_TAG=v0.47.1
-ARG COMFYUI_TAG=v0.47.1
+# Override at build time if you want a specific tag, e.g. --build-arg COMFYUI_TAG=v0.48.2
+ARG COMFYUI_TAG=v0.48.2
 
 WORKDIR /comfyui
 
@@ -10,8 +10,8 @@ RUN git fetch --all --tags \
     && git checkout "${COMFYUI_TAG}" \
     && pip install --no-cache-dir -r requirements.txt
 
-# 2. Download the full data-archetype/dflow_2b repo into custom_nodes and install its requirements
-RUN pip install --no-cache-dir huggingface_hub \
-    && mkdir -p /comfyui/custom_nodes/dflow_2b \
-    && hf download data-archetype/dflow_2b --local-dir /comfyui/custom_nodes/dflow_2b \
-    && pip install --no-cache-dir -r /comfyui/custom_nodes/dflow_2b/requirements.txt
+# 2. Bake weights from separate Hugging Face repos into ComfyUI model folders
+RUN mkdir -p models/diffusion_models models/loras models/text_encoders \
+    && wget -q -O models/diffusion_models/kromoss_int8_convrot_OPD-priming.safetensors "https://huggingface.co/lodestones/Kromoss/blob/main/diffusion_models/kromoss_int8_convrot_OPD-priming.safetensors" \
+    && wget -q -O models/loras/opd-priming-8-steps-dmd-lora_cfg-static_46000.safetensors "https://huggingface.co/lodestones/Kromoss/blob/main/experimental/opd-priming-8-steps-dmd-lora_cfg-static_46000.safetensors" \
+    && wget -q -O models/text_encoders/qwen3.5_9b_int8_convrot.safetensors "https://huggingface.co/Comfy-Org/MOSS-Image/blob/main/text_encoders/qwen3.5_9b_int8_convrot.safetensors"
