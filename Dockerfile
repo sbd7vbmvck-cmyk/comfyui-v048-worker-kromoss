@@ -12,7 +12,7 @@ RUN git fetch --all --tags \
 
 # 2. Bake weights from separate Hugging Face repos into ComfyUI model folders
 RUN mkdir -p models/diffusion_models models/loras models/text_encoders models/vae \
-    && wget -q -O models/diffusion_models/kromoss_int8_convrot_OPD-priming.safetensors "https://huggingface.co/lodestones/Kromoss/resolve/main/diffusion_models/kromoss_int8_convrot_OPD-priming.safetensors" \
-    && wget -q -O models/loras/opd-priming-8-steps-dmd-lora_cfg-static_46000.safetensors "https://huggingface.co/lodestones/Kromoss/resolve/main/experimental/opd-priming-8-steps-dmd-lora_cfg-static_46000.safetensors" \
+    && wget -q -O models/diffusion_models/kromoss_int8_convrot.safetensors "https://huggingface.co/lodestones/Kromoss/resolve/main/diffusion_models/kromoss_int8_convrot.safetensors" \
+    && wget -q -O models/loras/8-steps-dmd-lora.safetensors "https://huggingface.co/lodestones/Kromoss/resolve/main/8-steps-dmd-lora.safetensors" \
     && wget -q -O models/text_encoders/qwen3.5_9b_int8_convrot.safetensors "https://huggingface.co/Comfy-Org/MOSS-Image/resolve/main/text_encoders/qwen3.5_9b_int8_convrot.safetensors" \
     && wget -q -O models/vae/flux2-vae_small.safetensors "https://huggingface.co/lodestones/Kromoss/resolve/main/vae/flux2-vae_small.safetensors" \
